@@ -342,6 +342,7 @@ window.BegiAuth = (() => {
     const cfg = getConfig();
     overlay.hidden = false;
     overlay.innerHTML = `
+      <button type="button" id="authA11ySpeakerBtn" class="btn-a11y-speaker auth-a11y-speaker" aria-label="Lire les instructions de connexion à voix haute" title="Accessibilité : lecture vocale">🔊</button>
       <div class="auth-card">
         <div class="auth-brand">
           <img src="assets/icon.svg" alt="Logo BegiBerde" class="auth-logo">
@@ -352,6 +353,11 @@ window.BegiAuth = (() => {
               ${cfg.edition === "operationnel" ? "Déploiement Édition Opérationnelle" : "Déploiement Édition Citoyen"}
             </span>
           </div>
+        </div>
+
+        <div class="alert-box alert-info small" style="margin-bottom:12px;">
+          🤖 <strong>Information IA locale (Ollama / Llama 3) :</strong> L'usage complet de BegiBerde pour la rédaction automatique des <strong>rapports</strong> et des <strong>newsletters</strong> nécessite l'installation locale d'<strong>Ollama</strong> avec le modèle <strong>Llama 3</strong> (poids sur le disque dur : <strong>≈ 5,5 à 6 Go au total</strong>, dont <strong>4,7 Go</strong> pour Llama 3 et ≈ 0,8 Go pour Ollama). Sans Ollama, toutes les fonctionnalités de <strong>veille, cartographie, alertes et archives</strong> restent pleinement opérationnelles.<br>
+          <span class="muted">(Ollama Llama 3 est une intelligence artificielle qui fonctionne en local sur votre ordinateur et qui n'alimente aucun serveur.)</span>
         </div>
 
         <div class="auth-tabs" role="tablist">
@@ -423,6 +429,15 @@ window.BegiAuth = (() => {
             <small class="muted" id="regProfileHint">Sans cette case, vous accédez directement à l'édition Citoyen (publique).</small>
           </div>
 
+          <div class="form-check-box" style="border-color:rgba(56,189,248,0.45);">
+            <div class="small">
+              🤖 <strong>Prérequis optionnel pour les rapports et newsletters rédigés par IA :</strong><br>
+              L'usage complet (rédaction automatique de rapports et newsletters) nécessite l'installation d'<strong>Ollama + Llama 3</strong> sur votre ordinateur — <strong>espace disque requis : ≈ 5,5 à 6 Go</strong> (<strong>4,7 Go</strong> pour le modèle Llama 3 + ≈ 0,8 Go pour Ollama).<br>
+              <span class="muted">(Ollama Llama 3 est une intelligence artificielle qui fonctionne en local sur votre ordinateur et qui n'alimente aucun serveur.)</span><br>
+              <span class="muted">Si vous n'installez pas Ollama, vous conservez intégralement la veille OSINT, la cartographie interactive, les filtres et les archives.</span>
+            </div>
+          </div>
+
           <div class="form-check-box charter-check">
             <label class="checkbox-label">
               <input type="checkbox" id="regCharterAccept" required>
@@ -462,6 +477,22 @@ window.BegiAuth = (() => {
     `;
 
     const feedback = overlay.querySelector("#authFeedback");
+    overlay.querySelector("#authA11ySpeakerBtn")?.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        return;
+      }
+      const msg = new SpeechSynthesisUtterance(
+        `Bienvenue sur BegiBerde, ${cfg.edition === "operationnel" ? "Édition Opérationnelle" : "Édition Citoyen"}. ` +
+        `Connectez-vous avec votre adresse e-mail et votre mot de passe, ou cliquez sur Inscription pour créer un compte et accepter la Charte éthique.`
+      );
+      msg.lang = "fr-FR";
+      msg.volume = 0.65;
+      msg.rate = 0.98;
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(msg);
+    });
     function showFeedback(msg, type = "danger") {
       feedback.className = `alert-box alert-${type}`;
       feedback.innerHTML = msg;
